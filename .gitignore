@@ -1,0 +1,20 @@
+# Contracts
+contracts/node_modules/
+contracts/artifacts/
+contracts/cache/
+contracts/.env
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+frontend/.env
+
+# Backend
+backend/target/
+backend/.env
+
+# Root
+.env
+*.log
+.DS_Store

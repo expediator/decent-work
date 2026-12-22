@@ -1,0 +1,25 @@
+[package]
+name    = "decentwork-backend"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+actix-web   = "4.9"
+actix-cors  = "0.7"
+tokio       = { version = "1.40", features = ["full"] }
+serde       = { version = "1.0", features = ["derive"] }
+serde_json  = "1.0"
+sqlx        = { version = "0.8", features = ["postgres", "runtime-tokio-rustls", "macros", "uuid", "chrono"] }
+uuid        = { version = "1.10", features = ["v4", "serde"] }
+chrono      = { version = "0.4", features = ["serde"] }
+redis       = { version = "0.27", features = ["tokio-comp"] }
+dotenvy     = "0.15"
+tracing     = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow      = "1.0"
+thiserror   = "1.0"
+reqwest     = { version = "0.12", features = ["json"] }
+
+[[bin]]
+name = "server"
+path = "src/main.rs"

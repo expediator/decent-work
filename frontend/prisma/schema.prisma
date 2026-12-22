@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  walletAddress String    @unique
+  username      String?   @unique
+  bio           String?
+  avatarIpfsCid String?
+  skillTags     String[]
+  hourlyRateUsd Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  postedJobs    Job[]     @relation("ClientJobs")
+  applications  Application[]
+  messages      Message[]
+  reviews       Review[]  @relation("ReviewsReceived")
+  reviewsGiven  Review[]  @relation("ReviewsGiven")
+
+  @@map("users")
+}
+
+model Job {
+  id           String      @id @default(cuid())
+  chainJobId   Int?        @unique   // on-chain job ID
+  title        String
+  description  String
+  budget       Float       // USD equivalent
+  skills       String[]
+  deadline     DateTime
+  ipfsCid      String?     // IPFS CID of full job spec
+  txHash       String?     // funding tx hash
+  status       JobStatus   @default(OPEN)
+  clientId     String
+  client       User        @relation("ClientJobs", fields: [clientId], references: [id])
+  applications Application[]
+  messages     Message[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@map("jobs")
+}
+
+enum JobStatus {
+  OPEN
+  FUNDED
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+  DISPUTED
+  CANCELLED
+}
+
+model Application {
+  id          String   @id @default(cuid())
+  jobId       String
+  job         Job      @relation(fields: [jobId], references: [id])
+  applicantId String
+  applicant   User     @relation(fields: [applicantId], references: [id])
+  coverLetter String
+  bidAmountEth Float
+  status      AppStatus @default(PENDING)
+  createdAt   DateTime @default(now())
+
+  @@unique([jobId, applicantId])
+  @@map("applications")
+}
+
+enum AppStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id])
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id])
+  content   String
+  ipfsCid   String?  // for file attachments
+  createdAt DateTime @default(now())
+
+  @@map("messages")
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  revieweeId String
+  reviewee   User     @relation("ReviewsReceived", fields: [revieweeId], references: [id])
+  reviewerId String
+  reviewer   User     @relation("ReviewsGiven", fields: [reviewerId], references: [id])
+  rating     Int      // 1-5
+  comment    String
+  createdAt  DateTime @default(now())
+
+  @@unique([revieweeId, reviewerId])
+  @@map("reviews")
+}
